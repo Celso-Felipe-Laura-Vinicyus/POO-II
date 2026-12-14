@@ -6,12 +6,14 @@ public abstract class Cliente {
     protected String telefone;
     protected String email;
     protected Endereco endereco;
+    protected String emissorPreferencia;
     
     //Construtor
-    public Cliente(String telefone, String email, Endereco endereco) {
+    public Cliente(String telefone, String email, Endereco endereco, String emissorPreferencia) {
         this.telefone = telefone;
         this.email = email;
         this.endereco = endereco;
+        this.emissorPreferencia = emissorPreferencia;
     }
 
 
@@ -39,6 +41,14 @@ public abstract class Cliente {
     }
     public void setEndereco(Endereco endereco) {
         this.endereco = endereco;
+    }
+
+    public String getEmissorPreferencia() {
+        return emissorPreferencia;
+    }
+
+    public void setEmissorPreferencia(String emissorPreferencia) {
+        this.emissorPreferencia = emissorPreferencia;
     }
     
 }

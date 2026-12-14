@@ -15,11 +15,11 @@ import br.com.unesp.projetobanco.model.conta.Conta;
 import br.com.unesp.projetobanco.model.conta.ContaCorrente;
 import br.com.unesp.projetobanco.model.conta.ContaPoupanca;
 import br.com.unesp.projetobanco.model.conta.AtualizadorConta;
-
-/**
- *
- * author Vinicyus SOS
- */
+import br.com.unesp.projetobanco.model.operacoes.Deposito;
+import br.com.unesp.projetobanco.model.operacoes.Operacao;
+import br.com.unesp.projetobanco.model.operacoes.OperacaoFacade;
+import br.com.unesp.projetobanco.model.operacoes.Saque;
+import br.com.unesp.projetobanco.model.operacoes.Transferencia;
 
 public class ClientesController {
     ArrayList<Cliente> clientes; 
@@ -29,6 +29,7 @@ public class ClientesController {
     Cliente clientePesquisado; //Quando cliente não tiver conta, contaPesquisada = null
     AtualizadorConta atualizador;
     ClienteFactory clienteFactory;
+    OperacaoFacade operacaoFacade;
     
     //Construtor
     public ClientesController() {     
@@ -38,6 +39,7 @@ public class ClientesController {
         contaPesquisada = null; //Cliente sem conta
         atualizador = new AtualizadorConta();
         clienteFactory = new ClienteFactory();
+        operacaoFacade = new OperacaoFacade();
     }
     
     
@@ -99,13 +101,18 @@ public class ClientesController {
             String email = cadastro.getjTextFieldEmail().getText();
             String nome = cadastro.getjTextFieldNomeCliente().getText();
             String cpfCnpj = cadastro.getjTextFieldCpfCliente().getText();
-            boolean isPessoaFisica = cadastro.getjRadioButtonClientePf().isSelected();
+            String tipoCliente;
+            if (cadastro.getjRadioButtonClientePf().isSelected()){
+                tipoCliente = "PESSOA_FISICA";
+            }else{
+                tipoCliente = "PESSOA_JURIDICA";
+            }
 
             //Criando endereço
             Endereco endereco = new Endereco(rua, numero, bairro, cidade, estado, cep, telResidencial);
             
             //Criando cliente (físico ou jurídico, decidido na fábrica)
-            Cliente cliente = clienteFactory.criar(isPessoaFisica, telefone, email, endereco, nome, cpfCnpj);
+            Cliente cliente = clienteFactory.criar(tipoCliente, telefone, email, endereco, nome, cpfCnpj);
             return cliente;
         }catch (NumberFormatException e){
             JOptionPane.showMessageDialog(cadastro, "O campo 'Número' deve conter apenas valores numéricos válidos!", "Erro ao cadastrar", JOptionPane.ERROR_MESSAGE);
@@ -160,7 +167,8 @@ public class ClientesController {
                         "Conta e cliente selecionados", 
                         JOptionPane.INFORMATION_MESSAGE);
             }
-        });       
+        }); 
+        
         //Botão de criar conta
         pesquisa.getjButtonCriarConta().addActionListener(e -> {
             if (clientePesquisado == null){
@@ -207,11 +215,13 @@ public class ClientesController {
                     JOptionPane.showMessageDialog(pesquisa, "O campo 'Limite' deve conter apenas valores numéricos válidos!", "Erro ao criar conta", JOptionPane.ERROR_MESSAGE);
                 }
             }
-        });      
+        });
+        
         //Botão de realizar transação
         pesquisa.getjButtonRealizarTransacao().addActionListener(e -> {   
             try{
                 Double valor = Double.parseDouble(pesquisa.getjTextFieldValor().getText());
+                Operacao operacao = null;
                 //Transferência
                 if (pesquisa.getjRadioButtonTransferencia().isSelected()){ 
                     //Verifica se não tem nenhum cliente selecionado
@@ -221,40 +231,56 @@ public class ClientesController {
                         String contaSelecionada = pesquisa.getjComboBoxPesquisarClientesTransferencia().getSelectedItem().toString();
                         String[] partes = contaSelecionada.split(" - ");
                         int numConta = Integer.parseInt(partes[0]);
-                        if (transferencia(numConta, valor)){
+                        Conta contaDestino = pesquisarContaNumero(numConta);
+                        operacao = new Transferencia(contaPesquisada, contaDestino, valor);
+                        
+                        /*if (transferencia(numConta, valor)){
                             JOptionPane.showMessageDialog(pesquisa, "Transferência bem sucedida!", "Tranferência realizada", JOptionPane.INFORMATION_MESSAGE);
                             //exibirInfoCliente(pesquisa, contaPesquisada.getNumero());
                             exibirInfoCliente(pesquisa);
                         } else{
                             JOptionPane.showMessageDialog(pesquisa, "Transferência mal sucedida, saldo insuficiente", "Erro ao transferir", JOptionPane.ERROR_MESSAGE);
-                        }
+                        }*/
                     }
                 //Depósito
                 } else if (pesquisa.getjRadioButtonDeposito().isSelected()){ 
-                    contaPesquisada.deposita(valor);
+                    operacao = new Deposito(contaPesquisada, valor);
+                    //contaPesquisada.deposita(valor);
                     //exibirInfoCliente(pesquisa, contaPesquisada.getNumero());
-                    exibirInfoCliente(pesquisa);
-                    JOptionPane.showMessageDialog(pesquisa, "Depósito bem sucedido!", "Depósito realizado", JOptionPane.INFORMATION_MESSAGE);                    
+                    //exibirInfoCliente(pesquisa);
+                    //JOptionPane.showMessageDialog(pesquisa, "Depósito bem sucedido!", "Depósito realizado", JOptionPane.INFORMATION_MESSAGE);                    
                 //Saque
                 } else if (pesquisa.getjRadioButtonSaque().isSelected()){ 
-                    if (contaPesquisada.saca(valor)){
+                    operacao = new Saque(contaPesquisada, valor);
+                    /*if (contaPesquisada.saca(valor)){
                         //exibirInfoCliente(pesquisa, contaPesquisada.getNumero());
                         exibirInfoCliente(pesquisa);
                         JOptionPane.showMessageDialog(pesquisa, "Saque bem sucedido!", "Saque realizado", JOptionPane.INFORMATION_MESSAGE);
                     }else{
                         JOptionPane.showMessageDialog(pesquisa, "Saque mal sucedido, saldo insuficiente", "Erro ao sacar", JOptionPane.ERROR_MESSAGE);                       
-                    }
+                    }*/
+                
                 } else {
                      JOptionPane.showMessageDialog(pesquisa, "Nenhum tipo de transação selecionada!", "Erro ao realizar transação", JOptionPane.ERROR_MESSAGE);
                 }
+                //Realizando operação e enviando notificação
+                String notificacao = operacaoFacade.processarOperacao(contaPesquisada, operacao);
+                JOptionPane.showMessageDialog(pesquisa, "Operação realizada com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
+                if (notificacao != null){
+                    JOptionPane.showMessageDialog(pesquisa, notificacao, "Notificação enviada", JOptionPane.INFORMATION_MESSAGE);
+                }
+                exibirInfoCliente(pesquisa);
+                JOptionPane.showMessageDialog(pesquisa, "Operação realizada com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
             }catch (NumberFormatException i){
                 JOptionPane.showMessageDialog(pesquisa, "O campo 'Valor' deve conter apenas valores numéricos válidos!", "Erro ao realizar transação", JOptionPane.ERROR_MESSAGE);
+            }catch (IllegalArgumentException | IllegalStateException o){
+                JOptionPane.showMessageDialog(pesquisa, o.getMessage(), "Operação não realizada", JOptionPane.ERROR_MESSAGE);
             }
         });
         pesquisa.setVisible(true);
     }
     
-    
+  /*  
     //Realizar Transferência
     public Boolean transferencia(int numContaDestino, Double valor){       
         for (Conta conta : contas){ //Procura conta
@@ -265,7 +291,7 @@ public class ClientesController {
         }
         return false;
     }
-    
+    */
     
     //Preenche combobox de pesquisar cliente
     public void atualizaCombobox(PesquisarClienteView pesquisa){

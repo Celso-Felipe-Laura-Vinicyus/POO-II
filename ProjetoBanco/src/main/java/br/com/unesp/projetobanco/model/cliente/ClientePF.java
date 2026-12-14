@@ -7,8 +7,8 @@ public class ClientePF extends Cliente{
     private String cpf;
     
     //Contrutor
-    public ClientePF(String telefone, String email, Endereco endereco, String nome, String cpf) {
-        super(telefone, email, endereco);
+    public ClientePF(String telefone, String email, Endereco endereco, String emissorPreferencia, String nome, String cpf) {
+        super(telefone, email, endereco, emissorPreferencia);
         this.nome = nome;
         this.cpf = cpf;
     }

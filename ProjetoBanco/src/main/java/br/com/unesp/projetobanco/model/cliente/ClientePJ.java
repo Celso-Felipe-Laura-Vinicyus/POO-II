@@ -7,8 +7,8 @@ public class ClientePJ extends Cliente{
     private String cnpj;
     
     //Construtor
-    public ClientePJ(String telefone, String email, Endereco endereco, String razaoSocial, String cnpj) {
-        super(telefone, email, endereco);
+    public ClientePJ(String telefone, String email, Endereco endereco, String emissorPreferencia, String razaoSocial, String cnpj) {
+        super(telefone, email, endereco, emissorPreferencia);
         this.razaoSocial = razaoSocial;
         this.cnpj = cnpj;
     }
