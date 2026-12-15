@@ -2,6 +2,7 @@ package br.com.unesp.projetobanco.model.operacoes;
 
 import br.com.unesp.projetobanco.model.conta.Conta;
 import br.com.unesp.projetobanco.model.emprestimo.Emprestimo;
+import br.com.unesp.projetobanco.model.historico.Log;
 
 
 public class SimulacaoEmprestimo implements Operacao {
@@ -21,5 +22,11 @@ public class SimulacaoEmprestimo implements Operacao {
     @Override
     public String notificacao(){
         return null; //não retorna uma notificacao pois nao altera o saldo da conta
+    }
+
+    @Override
+    public void registrarLog(Log log){
+        log.registrar(conta, "Simulação de empréstimo",
+                emprestimo.getValor());
     }
 }

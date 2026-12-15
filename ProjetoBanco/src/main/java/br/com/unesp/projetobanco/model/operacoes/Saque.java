@@ -1,5 +1,6 @@
 package br.com.unesp.projetobanco.model.operacoes;
 import br.com.unesp.projetobanco.model.conta.Conta;
+import br.com.unesp.projetobanco.model.historico.Log;
 
 public class Saque implements Operacao{
     private Conta conta;
@@ -20,6 +21,11 @@ public class Saque implements Operacao{
     @Override
     public String notificacao(){
         return "Saque no valor de R$" + valor + " para a conta " + conta.getNumero() + " foi bem sucedido!";
+    }
+
+    @Override
+    public void registrarLog(Log log){
+        log.registrar(conta, "Saque", valor);
     }
     
 }

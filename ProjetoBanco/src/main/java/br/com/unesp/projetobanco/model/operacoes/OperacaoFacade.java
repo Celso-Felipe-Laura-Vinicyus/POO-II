@@ -1,20 +1,20 @@
 package br.com.unesp.projetobanco.model.operacoes;
 
 import br.com.unesp.projetobanco.model.conta.Conta;
+import br.com.unesp.projetobanco.model.historico.Log;
 import br.com.unesp.projetobanco.model.notificacao.Emissor;
 import br.com.unesp.projetobanco.model.notificacao.EmissorFactory;
 
 public class OperacaoFacade {
     private final EmissorFactory fabricaEmissor;
-    //private final Log log;
+    private final Log log;
 
     public OperacaoFacade() {
         fabricaEmissor = new EmissorFactory();
-        //log = new Log();
+        log = new Log();
     }
     
     public String processarOperacao(Conta conta, Operacao operacao){
-        //Executando operação
         operacao.executar();
         //Enviando notificação
         String notificacao = null;
@@ -22,8 +22,9 @@ public class OperacaoFacade {
             Emissor emissor = fabricaEmissor.criar(conta.getTitular().getEmissorPreferencia());
             notificacao = emissor.enviar(operacao.notificacao(), conta.getTitular());
         }
-        //Registrando operação
-        //log...
+        //Registrando operação no log da conta
+        operacao.registrarLog(log);
+
         return notificacao;
     }
     

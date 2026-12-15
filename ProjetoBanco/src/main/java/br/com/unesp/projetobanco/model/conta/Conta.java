@@ -3,6 +3,7 @@ package br.com.unesp.projetobanco.model.conta;
 import java.util.ArrayList;
 import br.com.unesp.projetobanco.model.cliente.Cliente;
 import br.com.unesp.projetobanco.model.emprestimo.Emprestimo;
+import br.com.unesp.projetobanco.model.historico.Transacao;
 
 public abstract class Conta {
     protected int numero;
@@ -10,12 +11,14 @@ public abstract class Conta {
     protected double saldo;
 
     private ArrayList <Emprestimo> emprestimos;
+    private ArrayList<Transacao> historico; //para o Log
 
     //Construtor////////////////////////////////////////////
     public Conta(int numero, Cliente titular) {
         this.numero = numero;
         this.titular = titular;
         this.emprestimos = new ArrayList<>();
+        this.historico = new ArrayList<>();
     }
     ////////////////////////////////////////////////////////
 
@@ -39,6 +42,10 @@ public abstract class Conta {
 
     public ArrayList<Emprestimo> getEmprestimos() {
         return emprestimos;
+    }
+
+    public ArrayList<Transacao> getHistorico() {
+        return historico;
     }
 
     ////////////////////////////////////////////////////////
@@ -73,5 +80,9 @@ public abstract class Conta {
 
     public void adicionarEmprestimo(Emprestimo emprestimo) {
         emprestimos.add(emprestimo);
+    }
+
+    public void adicionarTransacao(Transacao transacao) {
+        historico.add(transacao);
     }
 }
