@@ -1,16 +1,21 @@
 package br.com.unesp.projetobanco.model.conta;
 
+import java.util.ArrayList;
 import br.com.unesp.projetobanco.model.cliente.Cliente;
+import br.com.unesp.projetobanco.model.emprestimo.Emprestimo;
 
 public abstract class Conta {
     protected int numero;
     protected Cliente titular;
     protected double saldo;
 
+    private ArrayList <Emprestimo> emprestimos;
+
     //Construtor////////////////////////////////////////////
     public Conta(int numero, Cliente titular) {
         this.numero = numero;
         this.titular = titular;
+        this.emprestimos = new ArrayList<>();
     }
     ////////////////////////////////////////////////////////
 
@@ -31,6 +36,11 @@ public abstract class Conta {
     public double getSaldo() {
         return saldo;
     }
+
+    public ArrayList<Emprestimo> getEmprestimos() {
+        return emprestimos;
+    }
+
     ////////////////////////////////////////////////////////
 
 
@@ -60,5 +70,8 @@ public abstract class Conta {
     }
     
     abstract public String exibirDadosConta();
-    
+
+    public void adicionarEmprestimo(Emprestimo emprestimo) {
+        emprestimos.add(emprestimo);
+    }
 }
