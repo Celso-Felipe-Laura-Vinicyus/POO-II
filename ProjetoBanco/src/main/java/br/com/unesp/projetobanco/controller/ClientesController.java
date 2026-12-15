@@ -260,7 +260,7 @@ public class ClientesController {
                         JOptionPane.showMessageDialog(pesquisa, "Saque mal sucedido, saldo insuficiente", "Erro ao sacar", JOptionPane.ERROR_MESSAGE);                       
                     }*/
                 
-                } else {
+                }else {
                      JOptionPane.showMessageDialog(pesquisa, "Nenhum tipo de transação selecionada!", "Erro ao realizar transação", JOptionPane.ERROR_MESSAGE);
                 }
                 //Realizando operação e enviando notificação

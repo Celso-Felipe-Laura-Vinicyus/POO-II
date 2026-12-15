@@ -5,7 +5,13 @@ public class Emprestimo {
     private double taxa;
     private int parcelas;
 
+    //Construtor do emprestimo/validação do emprestimo
     public Emprestimo(double valor, double taxa, int parcelas) {
+
+        if(valor <=0) throw new IllegalArgumentException("O valor tem que ser maior que zero");
+        if(taxa < 0 ) throw new IllegalArgumentException("A taxa não pode ser negativa");
+        if(parcelas <=0) throw new IllegalArgumentException("A quantidade de parcelas tem que ser maior que zero");
+
         this.valor = valor;
         this.taxa = taxa;
         this.parcelas = parcelas;

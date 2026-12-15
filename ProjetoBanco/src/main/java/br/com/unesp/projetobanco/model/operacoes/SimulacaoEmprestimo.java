@@ -16,7 +16,13 @@ public class SimulacaoEmprestimo implements Operacao {
 
     @Override
     public void executar() {
-        //ainda deve validar os dados da simulacao
+
+        if(conta == null || emprestimo == null) throw new IllegalArgumentException("Dados invalidos!");
+
+        emprestimo.calcularParcela();
+        emprestimo.calcularValorTotal();
+        emprestimo.calcularJurosTotal();
+        
     }
 
     @Override
