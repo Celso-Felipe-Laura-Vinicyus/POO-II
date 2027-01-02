@@ -49,4 +49,8 @@ public class Funcionario {
         this.salario = salario;
     }
     
+    public Endereco getEndereco() {
+    return endereco;
+    }
+    
 }

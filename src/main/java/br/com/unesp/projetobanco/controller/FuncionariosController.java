@@ -12,6 +12,9 @@ import br.com.unesp.projetobanco.model.funcionario.FuncionarioFactory;
 //java
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
+import java.io.IOException;
+// Persistência
+import br.com.unesp.projetobanco.persistencia.BancoPersistencia;
 
 /**
  *
@@ -19,6 +22,8 @@ import javax.swing.JOptionPane;
  */
 public class FuncionariosController {
     private Banco banco;
+    // Carrega funcionários já cadastrados e salva os novos, funciona como Facade, pois encapsula estas operações.
+    private BancoPersistencia persistencia;
     private PrincipalView viewPrincipal;
     private ArrayList<Funcionario> funcionarios;
     private Funcionario funcionarioPesquisado;
@@ -36,6 +41,7 @@ public class FuncionariosController {
         this.viewPrincipal = viewPrincipal;
         funcionarioPesquisado = null;
         funcionarioFactory = new FuncionarioFactory();
+        this.persistencia = new BancoPersistencia();
     }
     
     //Cria tela de cadastro
@@ -90,6 +96,7 @@ public class FuncionariosController {
                     funcionario = funcionarioFactory.criar(null, dados);
                 }
                 funcionarios.add(funcionario);
+                salvarDadosFuncionarios(); // Atualiza o .csv de funcionários, assim que um novo funcionário é cadastrado
                 cadastro.reset();
                 JOptionPane.showMessageDialog(cadastro, "Funcionário cadastrado com sucesso!", "Funcionário cadastrado", JOptionPane.INFORMATION_MESSAGE);
             }catch (NumberFormatException e){
@@ -146,5 +153,17 @@ public class FuncionariosController {
            i++;
         }
     }
-     
+    /** Utiliza a lista de funcionários do arquivo ("funcionarios.csv"),
+     * caso ocorra uma falha, exibida uma mensagem de erro.
+     */
+    private void salvarDadosFuncionarios() {
+    try {
+        persistencia.salvarFuncionarios();
+    } catch (IOException ex) {
+        JOptionPane.showMessageDialog(cadastro,
+                "Erro ao salvar funcionários no CSV: " + ex.getMessage(),
+                "Erro de Persistência",
+                JOptionPane.ERROR_MESSAGE);
+    }
+    }  
 }

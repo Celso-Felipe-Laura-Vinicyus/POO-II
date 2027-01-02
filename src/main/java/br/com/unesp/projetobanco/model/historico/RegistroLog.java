@@ -30,6 +30,10 @@ public class RegistroLog {
     public double getValor() {
         return valor;
     }
+    
+    public String getObservacao() {
+        return observacao;
+    }
 
     public String exibirDados(){
         String dados = "Data e hora: " + dataHora.format(formatter) + "\n";

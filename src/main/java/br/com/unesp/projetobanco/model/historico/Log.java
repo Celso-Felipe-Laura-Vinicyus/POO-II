@@ -9,4 +9,5 @@ public class Log {
         RegistroLog registro = new RegistroLog(tipo, valor, observacao);
         conta.adicionarTransacao(registro);
     }
+    
 }

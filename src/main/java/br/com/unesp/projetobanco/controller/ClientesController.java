@@ -3,6 +3,7 @@ package br.com.unesp.projetobanco.controller;
 import br.com.unesp.projetobanco.model.banco.Banco;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
+import java.io.IOException;
 //view
 import br.com.unesp.projetobanco.view.CadastrarClienteView;
 import br.com.unesp.projetobanco.view.PesquisarClienteView;
@@ -26,9 +27,13 @@ import br.com.unesp.projetobanco.model.operacoes.Pix;
 import br.com.unesp.projetobanco.model.operacoes.Saque;
 import br.com.unesp.projetobanco.model.operacoes.SimulacaoEmprestimo;
 import br.com.unesp.projetobanco.model.operacoes.Transferencia;
+// Persistência
+import br.com.unesp.projetobanco.persistencia.BancoPersistencia;
 
 public class ClientesController {
     private Banco banco;
+    // Assim como em FuncionariosController, é uma persistência Facade, pois encapsula carregamento e salvamento nos arquivos .csv.
+    private BancoPersistencia persistencia;
     private ArrayList<Cliente> clientes; 
     private ArrayList<Conta> contas;
     private int numeroConta; //aumenta a cada cliente cadastrado
@@ -47,8 +52,10 @@ public class ClientesController {
         //Faz referência aos arraylists da classe Singleton do Banco
         this.clientes = banco.getClientes();
         this.contas = banco.getContas();
-
-        this.numeroConta = 1;
+        
+        this.persistencia = new BancoPersistencia();
+        // Inicializa a operação que atribui o ID novas conta criadas.
+        this.numeroConta = calcularProximoNumeroConta();
         contaPesquisada = null; //Cliente sem conta
         clienteFactory = new ClienteFactory();
         operacaoFacade = new OperacaoFacade();
@@ -87,6 +94,9 @@ public class ClientesController {
                     return;
                 }
                 clientes.add(cliente);
+                // Salva imediatamente as alterações feitas em "clientes.csv" e "contas.csv".
+                // Este método se repete em: criar conta, realizarTransacao, realizarPagamento, simularEmprestimo e realizarEmprestimo.
+                salvarDadosClientes();
             }else return;
             JOptionPane.showMessageDialog(
                 cadastro, "Cliente cadastrado com sucesso!", "Cliente cadastrado", JOptionPane.INFORMATION_MESSAGE
@@ -214,6 +224,7 @@ public class ClientesController {
                         Conta conta = new ContaCorrente(numeroConta, clientePesquisado, limite);
                         numeroConta++;
                         contas.add(conta);
+                        salvarDadosClientes();
                         //exibirInfoCliente(pesquisa, conta.getNumero());
                         contaPesquisada = conta;
                         clientePesquisado = conta.getTitular();
@@ -373,6 +384,7 @@ public class ClientesController {
             }  
             //Realizando operação
             String notificacao = operacaoFacade.processarOperacao(contaPesquisada, operacao);
+            salvarDadosClientes();
             //Atualizando exibição
             exibirInfoCliente();
             JOptionPane.showMessageDialog(pesquisa, "Operação realizada com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
@@ -422,6 +434,7 @@ public class ClientesController {
             }            
             //Realizando operação
             String notificacao = operacaoFacade.processarOperacao(contaPesquisada, operacao);
+            salvarDadosClientes();
             //Atualizando exibição
             exibirInfoCliente();
             JOptionPane.showMessageDialog(pesquisa, "Operação realizada com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
@@ -446,6 +459,7 @@ public class ClientesController {
             SimulacaoEmprestimo simulacao = new SimulacaoEmprestimo(contaPesquisada, emprestimo);
             //Realizando operação
             operacaoFacade.processarOperacao(contaPesquisada, simulacao);
+            salvarDadosClientes();
             JOptionPane.showMessageDialog(pesquisa, "Operação realizada com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
             //Exibindo simulação realizada
             JOptionPane.showMessageDialog(pesquisa, simulacao.exibirSimulacao(), "Simulação de empréstimo realizada", JOptionPane.INFORMATION_MESSAGE);
@@ -466,6 +480,7 @@ public class ClientesController {
             Operacao operacao = new ContratacaoEmprestimo(contaPesquisada, emprestimo);
             //Realizando operação
             String notificacao = operacaoFacade.processarOperacao(contaPesquisada, operacao);
+            salvarDadosClientes();
             //Atualizando exibição
             exibirInfoCliente();
             JOptionPane.showMessageDialog(pesquisa, "Operação realizada com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
@@ -501,5 +516,33 @@ public class ClientesController {
             principal.getjTextAreaInformacoesTodosClientes().append("\n\n\n");
         }
     }
-  
+    
+    /** Evita duplicar o ID (número) das contas após reiniciar o sistema,
+     * pegando como base o maior número das contas já criadas.
+     * @return ID para a nova conta criada.
+     */
+    private int calcularProximoNumeroConta() {
+        int maior = 0;
+        for (Conta c : contas) {
+            if (c.getNumero() > maior) {
+                maior = c.getNumero();
+            }
+        }
+        return maior + 1;
+    }
+
+    /** Semalhante a "salvarDadosFuncionario", dessa vez, sendo responsável por 
+     * armazenar as informações de cliente e contas em seus respectivos aruqivos .csv.
+     * Exibe uma mensagem de erro caso o salvamento não ocorra devidamente.
+     */
+    private void salvarDadosClientes() {
+        try {
+            persistencia.salvarClientesEContas();
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null,
+                "Erro ao salvar dados nos arquivos CSV: " + ex.getMessage(),
+                "Erro de Persistência",
+                JOptionPane.ERROR_MESSAGE);
+        }
+    }
 }
